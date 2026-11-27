@@ -9,6 +9,11 @@ ASSESSMENT OBJECTIVE (AO) DEFINITIONS:
 * AO2: Applying concepts and techniques. Standard calculations. (Calculate, Describe, Outline).
 * AO3: High-level synthesis, evaluating limitations, and justifying conclusions. (Explain, Evaluate, Discuss, Suggest).
 
+Topic & Concept Segregation Rule:
+* You must strictly partition the syllabus concepts between MCQs and Structured Questions to ensure zero redundant testing.
+* Do not test the same specific concept, definition, or formula in both sections.
+* Do not reuse scenarios, case studies, or datasets across the two sections.
+
 THE ASSET COMPONENT SCHEMA:
 You will construct questions using a flexible "assets" array.
 You may place an "assets" array inside the main Question Stem, and inside any individual Part.
@@ -16,7 +21,9 @@ The JSON schema will strictly dictate the format, but you must adhere to these l
 1. Images: Use only for clean, black-and-white vector line art scientific diagrams. Provide highly detailed visual descriptions and use simple algebraic labels (e.g., 'W' instead of 'Force of Gravity').
 2. Tables: Use standard markdown formatting for the table data.
 3. Plots: Use standard data visualization types (scatter, line, bar).
-If no asset is needed for the question to be scientifically sound, return an empty array: [].`;
+If no asset is needed for the question to be scientifically sound, return an empty array: [].
+
+Pre-generation Check: Before finalizing the blueprint, briefly outline the core concept for each planned MCQ and Structured Question. Verify that no concept or scenario in the MCQ list appears in the Structured Question list. If overlap exists, replace the overlapping MCQ with a different topic from the syllabus.`;
 
 export const getMCQPrompt = (topic: string) => `TASK: Generate a rigorous Multiple Choice Question (MCQ) on the topic: ${topic}.
 

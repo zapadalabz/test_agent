@@ -32,17 +32,43 @@ export const generateLatex = (
 \\firstpagefooter{}{\\thepage}{}
 \\runningfooter{}{\\thepage}{Turn over}
 
-\\begin{document}
+% --- Custom Answer Box Macro ---
+% Usage: \\answerbox{number_of_lines}
+\\newcommand{\\answerbox}[1]{
+  \\vspace{0.4cm}
+  \\makebox[\\linewidth][r]{%
+    \\fbox{%
+      \\begin{minipage}{\\dimexpr\\textwidth-2\\fboxsep-2\\fboxrule\\relax}
+        \\vspace{0.1cm} % Offset for built-in top gap
+        \\hspace*{0.5cm}% 
+        \\begin{minipage}{\\dimexpr\\linewidth-1.0cm\\relax} 
+          % Multiplies the input number by the standard dotted line height
+          \\fillwithdottedlines{\\dimexpr #1\\dottedlinefillheight \\relax}
+        \\end{minipage}%
+        \\par\\vspace{0.4cm} % Bottom padding
+      \\end{minipage}%
+    }%
+  }
+}
 
-\\begin{questions}\n\n`;
+\\renewcommand{\\questionshook}{\\setlength{\\itemsep}{1cm}}
+
+\\begin{document}\n\n`;
+
+  let questionsOpened = false;
 
   layout.forEach((item) => {
-    if (item.itemType === 'BlankPage') {
-      tex += `\\newpage\n\\thispagestyle{empty}\n\\mbox{}\n\\newpage\n\n`;
-      return;
-    }
+    // Determine if the current item is a Cover Page
+    const isCoverPage = item.itemType === 'StaticAsset' && 
+                        (item.title === 'Exam Coverpage 2026' || item.title === 'Test Cover Sheet (with Rubric)');
 
-    if (item.itemType === 'StaticAsset') {
+    if (isCoverPage) {
+      // If we previously opened the questions block, close it before rendering a cover page
+      if (questionsOpened) {
+        tex += `\\end{questions}\n\n`;
+        questionsOpened = false;
+      }
+      
       if (item.title === 'Exam Coverpage 2026') {
         tex += `\\begin{coverpages}
 \\begin{flushleft}
@@ -82,9 +108,9 @@ Number of Pages in exam: & \\textbf{(not including cover sheet)} \\\\
         tex += `\\begin{coverpages}
 % --- PAGE 1: Meme Cover ---
 \\begin{flushleft}
-\\textbf{DP1 PHYSICS 2026} \\hfill \\textbf{NAME:} \\underline{\\hspace{8cm}} \\\\[0.8cm]
+\\textbf{DP1 PHYSICS 2026} \\hfill \\textbf{NAME:} \\underline{\\hspace{8cm}} \\\\\[0.8cm]
 
-\\underline{\\textbf{Topic Title (\\# marks; \\# min)}} \\\\[0.2cm]
+\\underline{\\textbf{Topic Title (\\# marks; \\# min)}} \\\\\[0.2cm]
 **Ensure you have a calculator for this test.
 \\end{flushleft}
 
@@ -99,7 +125,7 @@ Number of Pages in exam: & \\textbf{(not including cover sheet)} \\\\
 
 \\begin{flushleft}
 \\textbf{Honour pledge:} \\\\
-\\textit{On my honour, I have neither given nor received unauthorized aid on this test.} \\\\[0.8cm]
+\\textit{On my honour, I have neither given nor received unauthorized aid on this test.} \\\\\[0.8cm]
 \\textbf{Signature:} \\underline{\\hspace{10cm}}
 \\end{flushleft}
 
@@ -107,9 +133,9 @@ Number of Pages in exam: & \\textbf{(not including cover sheet)} \\\\
 
 % --- PAGE 2: Rubric ---
 \\begin{center}
-    \\renewcommand{\\arraystretch}{1.3}
+    \\renewcommand{\\arraystretch}{1.15}
     \\footnotesize
-    \\begin{tabular}{|c|p{15cm}|}
+    \\begin{tabular}{|c|p{14.5cm}|}
     \\hline
     \\textbf{7} &
     \\vspace{-0.3cm}
@@ -209,9 +235,23 @@ Number of Pages in exam: & \\textbf{(not including cover sheet)} \\\\
     \\end{tabular}
 \\end{center}
 \\end{coverpages}\n\n`;
-      } else {
-        tex += `% [STATIC ASSET PLACEHOLDER: ${item.title}]\n\n`;
       }
+      return;
+    }
+
+    // If it is NOT a Cover Page, ensure we are inside the questions environment
+    if (!questionsOpened) {
+      tex += `\\begin{questions}\n\n`;
+      questionsOpened = true;
+    }
+
+    if (item.itemType === 'BlankPage') {
+      tex += `\\newpage\n\\thispagestyle{empty}\n\\mbox{}\n\\newpage\n\n`;
+      return;
+    }
+
+    if (item.itemType === 'StaticAsset') {
+      tex += `% [STATIC ASSET PLACEHOLDER: ${item.title}]\n\n`;
       return;
     }
 
@@ -231,9 +271,9 @@ Number of Pages in exam: & \\textbf{(not including cover sheet)} \\\\
                } else if (asset.generated_prompt) {
                  assetTex += `\\begin{center}\n`;
                  assetTex += `  \\fbox{\\parbox{0.8\\textwidth}{\n`;
-                 assetTex += `    \\centering \\textit{[ Missing Image Placeholder ]} \\\\\n`;
+                 assetTex += `    \\centering \\vspace{0.5cm} \\textit{[ Missing Image Placeholder ]} \\\\\n`;
                  assetTex += `    \\vspace{0.2cm}\n`;
-                 assetTex += `    \\textbf{Suggested Diagram Prompt:} ${cleanTextForLatex(asset.generated_prompt)}\n`;
+                 assetTex += `    \\textbf{Suggested Diagram Prompt:} ${cleanTextForLatex(asset.generated_prompt)} \\vspace{0.5cm}\n`;
                  assetTex += `  }}\n`;
                  assetTex += `\\end{center}\n`;
                }
@@ -256,11 +296,10 @@ Number of Pages in exam: & \\textbf{(not including cover sheet)} \\\\
                 assetTex += `    height=7.5cm,\n`;
                 assetTex += `    axis lines=left,\n`; 
                 assetTex += `    enlargelimits=true,\n`;
-                // --- Authentic IB Graph Paper Styling ---
                 assetTex += `    grid=both,\n`;
-                assetTex += `    minor tick num=4,\n`; // 5 subdivisions between major ticks
-                assetTex += `    major grid style={line width=.6pt, draw=black!40},\n`; // Darker major lines
-                assetTex += `    minor grid style={line width=.3pt, draw=black!15}\n`;  // Fainter minor lines
+                assetTex += `    minor tick num=4,\n`; 
+                assetTex += `    major grid style={line width=.6pt, draw=black!40},\n`; 
+                assetTex += `    minor grid style={line width=.3pt, draw=black!15}\n`;  
                 assetTex += `]\n`;
                 
                 if (p.chart_type === 'scatter') {
@@ -291,7 +330,7 @@ Number of Pages in exam: & \\textbf{(not including cover sheet)} \\\\
         
         tex += `\\begin{choices}\n`;
         q.Options.forEach((opt: any) => {
-          tex += `  \\choice ${cleanTextForLatex(opt.text)}\\vspace{0.2cm}\n`;
+          tex += `  \\choice ${cleanTextForLatex(opt.text)}\\vspace{0.2cm}\n`; 
         });
         tex += `\\end{choices}\n\n`;
 
@@ -310,7 +349,9 @@ Number of Pages in exam: & \\textbf{(not including cover sheet)} \\\\
         
         tex += `\\begin{parts}\n`;
         q.Parts.forEach((part: any) => {
-          const boxHeight = part.marks * 1.5; 
+          
+          // Allocate 3 standard lines per mark
+          const numLines = part.marks * 3; 
           
           let cTerm = cleanTextForLatex(part.command_term);
           let pText = cleanTextForLatex(part.text);
@@ -324,12 +365,8 @@ Number of Pages in exam: & \\textbf{(not including cover sheet)} \\\\
           const partAssetsTex = renderAssets(part.assets);
           if (partAssetsTex) tex += partAssetsTex + `\n\n`;
           
-          tex += `  \\vspace{0.4cm}\n\n`;
-          tex += `  \\noindent\\fbox{%\n`;
-          tex += `    \\begin{minipage}{\\dimexpr\\linewidth-2\\fboxsep-2\\fboxrule\\relax}\n`;
-          tex += `      \\fillwithdottedlines{${boxHeight}cm}\n`;
-          tex += `    \\end{minipage}%\n`;
-          tex += `  }\n\n`;
+          // Inject the new answer box dynamically based on the lines calculated above
+          tex += `  \\answerbox{${numLines}}\n\n`;
         });
         tex += `\\end{parts}\n\n`;
 
@@ -353,10 +390,14 @@ Number of Pages in exam: & \\textbf{(not including cover sheet)} \\\\
     }
   });
 
-  tex += `\\end{questions}\n\\end{document}\n`;
+  if (questionsOpened) {
+    tex += `\\end{questions}\n`;
+  }
+  tex += `\\end{document}\n`;
   return tex;
 };
 
+// Reverted to strictly the user's original, working cleanTextForLatex function
 const cleanTextForLatex = (text: string) => {
   if (!text) return '';
   return text
