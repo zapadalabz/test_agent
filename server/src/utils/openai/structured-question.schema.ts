@@ -1,5 +1,48 @@
 // server/src/utils/openai/structured-question.schema.ts
 
+const ASSET_ITEMS_SCHEMA = {
+  anyOf: [
+    {
+      type: "object",
+      properties: {
+        type: { type: "string", enum: ["image"] },
+        image_data: { type: "string" }
+      },
+      required: ["type", "image_data"],
+      additionalProperties: false
+    },
+    {
+      type: "object",
+      properties: {
+        type: { type: "string", enum: ["table"] },
+        table_data: { type: "string" }
+      },
+      required: ["type", "table_data"],
+      additionalProperties: false
+    },
+    {
+      type: "object",
+      properties: {
+        type: { type: "string", enum: ["plot"] },
+        plot_data: {
+          type: "object",
+          properties: {
+            chart_type: { type: "string", enum: ["line", "scatter", "bar"] },
+            x_label: { type: "string" },
+            y_label: { type: "string" },
+            x_data: { type: "array", items: { type: "number" } },
+            y_data: { type: "array", items: { type: "number" } }
+          },
+          required: ["chart_type", "x_label", "y_label", "x_data", "y_data"],
+          additionalProperties: false
+        }
+      },
+      required: ["type", "plot_data"],
+      additionalProperties: false
+    }
+  ]
+};
+
 export const structuredQuestionResponseFormat = {
   type: "json_schema",
   json_schema: {
@@ -18,48 +61,7 @@ export const structuredQuestionResponseFormat = {
             text: { type: "string" },
             assets: {
               type: "array",
-              items: {
-                anyOf: [
-                  {
-                    type: "object",
-                    properties: {
-                      type: { type: "string", enum: ["image"] },
-                      image_data: { type: "string" }
-                    },
-                    required: ["type", "image_data"],
-                    additionalProperties: false
-                  },
-                  {
-                    type: "object",
-                    properties: {
-                      type: { type: "string", enum: ["table"] },
-                      table_data: { type: "string" }
-                    },
-                    required: ["type", "table_data"],
-                    additionalProperties: false
-                  },
-                  {
-                    type: "object",
-                    properties: {
-                      type: { type: "string", enum: ["plot"] },
-                      plot_data: {
-                        type: "object",
-                        properties: {
-                          chart_type: { type: "string" },
-                          x_label: { type: "string" },
-                          y_label: { type: "string" },
-                          x_data: { type: "array", items: { type: "number" } },
-                          y_data: { type: "array", items: { type: "number" } }
-                        },
-                        required: ["chart_type", "x_label", "y_label", "x_data", "y_data"],
-                        additionalProperties: false
-                      }
-                    },
-                    required: ["type", "plot_data"],
-                    additionalProperties: false
-                  }
-                ]
-              }
+              items: ASSET_ITEMS_SCHEMA
             }
           },
           required: ["text", "assets"],
@@ -72,52 +74,14 @@ export const structuredQuestionResponseFormat = {
             properties: {
               part_label: { type: "string" },
               AO_level: { type: "string", enum: ["AO1", "AO2", "AO3"] },
-              command_term: { type: "string", enum: ["State", "Define", "List", "Label", "Calculate", "Describe", "Outline", "Explain", "Evaluate", "Discuss", "Suggest"] },
+              command_term: {
+                type: "string",
+                enum: ['State', 'Define', 'List', 'Label', 'Draw', 'Write down', 'Measure', 'Calculate', 'Describe', 'Outline', 'Annotate', 'Distinguish', 'Estimate', 'Identify', 'Plot', 'Explain', 'Evaluate', 'Discuss', 'Suggest', 'Deduce', 'Determine', 'Show', 'Show that', 'Sketch', 'Predict', 'Justify', 'Compare', 'Compare and contrast', 'Derive']
+              },
               text: { type: "string" },
               assets: {
                 type: "array",
-                items: {
-                  anyOf: [
-                    {
-                      type: "object",
-                      properties: {
-                        type: { type: "string", enum: ["image"] },
-                        image_data: { type: "string" }
-                      },
-                      required: ["type", "image_data"],
-                      additionalProperties: false
-                    },
-                    {
-                      type: "object",
-                      properties: {
-                        type: { type: "string", enum: ["table"] },
-                        table_data: { type: "string" }
-                      },
-                      required: ["type", "table_data"],
-                      additionalProperties: false
-                    },
-                    {
-                      type: "object",
-                      properties: {
-                        type: { type: "string", enum: ["plot"] },
-                        plot_data: {
-                          type: "object",
-                          properties: {
-                            chart_type: { type: "string" },
-                            x_label: { type: "string" },
-                            y_label: { type: "string" },
-                            x_data: { type: "array", items: { type: "number" } },
-                            y_data: { type: "array", items: { type: "number" } }
-                          },
-                          required: ["chart_type", "x_label", "y_label", "x_data", "y_data"],
-                          additionalProperties: false
-                        }
-                      },
-                      required: ["type", "plot_data"],
-                      additionalProperties: false
-                    }
-                  ]
-                }
+                items: ASSET_ITEMS_SCHEMA
               },
               marks: { type: "integer" }
             },

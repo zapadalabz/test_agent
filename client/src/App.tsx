@@ -5,6 +5,7 @@ import { TestParametersForm } from './components/TestParametersForm';
 import { BlueprintReview } from './components/BlueprintReview';
 import { DocumentLayoutSidebar } from './components/layout/DocumentLayoutSidebar';
 import { Dashboard } from './components/Dashboard';
+import { useTestContext } from './context/TestContext';
 import './App.css';
 
 function App() {
@@ -15,6 +16,18 @@ function App() {
   const [currentView, setCurrentView] = useState<'dashboard' | 'editor'>('dashboard');
 
   const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
+  const { setTestMetadata, setActiveVersionId, setBlueprint, setLayout, setGeneratedQuestions, setBudgetMismatch } = useTestContext();
+
+  const handleCreateNew = () => {
+    setTestMetadata(null as any); // Or update TestContextType to allow null in setTestMetadata
+    setActiveVersionId('');
+    setBlueprint([]);
+    setBudgetMismatch(false);
+    setLayout([]);  
+    setGeneratedQuestions([]);
+    setCurrentView('editor');
+  };
 
   useEffect(() => {
     const checkAuthStatus = async () => {
@@ -73,7 +86,7 @@ function App() {
         ) : currentView === 'dashboard' ? (
           <div className="w-full">
             <div className="flex justify-end mb-4">
-               <button onClick={() => setCurrentView('editor')} className="bg-blue-600 text-white px-6 py-2 rounded font-bold shadow hover:bg-blue-700">
+               <button onClick={handleCreateNew} className="bg-blue-600 text-white px-6 py-2 rounded font-bold shadow hover:bg-blue-700">
                  + Create New Test
                </button>
             </div>

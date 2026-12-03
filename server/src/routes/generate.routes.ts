@@ -154,7 +154,12 @@ const processVisualAssetsInBackground = async (savedQuestionObj: Record<string, 
     if (!assets || !Array.isArray(assets)) return;
     
     for (const asset of assets) {
-      if (asset.type === 'image') {
+      // Skip Azure prompt rewrite if image_data is already a URL or if a manual JSON import already supplied generated_prompt without raw image_data
+      if (
+        asset.type === 'image' &&
+        asset.image_data &&
+        !asset.image_data.startsWith('http')
+      ) {
         try {
           sendEvent('image_processing_started', { 
             questionId: dbDocument._id,

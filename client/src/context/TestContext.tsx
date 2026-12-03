@@ -27,7 +27,7 @@ export interface LayoutItem {
 
 interface TestContextType {
   testMetadata: TestMetadata | null;
-  setTestMetadata: (meta: TestMetadata) => void;
+  setTestMetadata: (meta: TestMetadata | null) => void;
   activeVersionId: string | null;
   setActiveVersionId: (id: string) => void;
   blueprint: BlueprintItem[];

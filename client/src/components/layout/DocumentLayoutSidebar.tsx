@@ -39,7 +39,7 @@ export const DocumentLayoutSidebar = () => {
 
       <div className="flex-1 overflow-y-auto p-4 space-y-2">
         {layout.length === 0 ? (
-          <p className="text-sm text-gray-500 italic text-center mt-4">Generate questions to see layout.</p>
+          <p className="text-sm text-gray-500 italic text-center mt-4">Import JSON questions or insert assets to build your layout.</p>
         ) : (
           layout.map((item, idx) => (
             <div key={item.id} className="flex items-center justify-between p-3 bg-gray-50 border rounded-md group hover:bg-gray-100 transition-colors">
