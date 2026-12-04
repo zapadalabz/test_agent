@@ -28,11 +28,9 @@ export const generateLatex = (
 \\renewcommand{\\choiceshook}{\\setlength{\\leftmargin}{1.5em}} % Aligns the options with the question text
 
 % --- Custom Header & Footer ---
-\\pagestyle{headandfoot}
-\\firstpageheader{}{}{}
-\\runningheader{Physics}{Higher level}{Paper 1A \\& 2}
-\\firstpagefooter{}{\\thepage}{}
-\\runningfooter{}{\\thepage}{Turn over}
+\\pagestyle{foot}
+\\firstpagefooter{}{\\thepage}{\\iflastpage{End of Test}{}}
+\\runningfooter{}{\\thepage}{\\iflastpage{End of Test}{Turn over}}
 
 % --- Custom Answer Box Macro ---
 % Usage: \\answerbox{number_of_lines}
