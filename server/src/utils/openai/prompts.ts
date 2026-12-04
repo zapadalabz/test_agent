@@ -18,9 +18,13 @@ THE ASSET COMPONENT SCHEMA:
 You will construct questions using a flexible "assets" array.
 You may place an "assets" array inside the main Question Stem, and inside any individual Part.
 The JSON schema will strictly dictate the format, but you must adhere to these logical rules:
-1. Images: Use only for clean, black-and-white vector line art scientific diagrams. Provide highly detailed visual descriptions and use simple algebraic labels (e.g., 'W' instead of 'Force of Gravity').
-2. Tables: Use standard markdown formatting for the table data.
-3. Plots: Use standard data visualization types (scatter, line, bar).
+1. TikZ Diagrams ("tikz" — PRIMARY DEFAULT FOR ALL SCIENTIFIC DIAGRAMS): Prioritize clean, self-contained LaTeX TikZ code (\begin{tikzpicture} ... \end{tikzpicture}) for free-body diagrams, inclines, pulleys, collisions, waves, optics rays, fields, circuits, and laboratory apparatus schematics.
+   - Keep code compatible with standard core TikZ (standard \draw, \fill, \node, ->, >=stealth, dashed, thick, circle, rectangle, arc, and coordinate math) so it renders cleanly in browser TikZJax and pdflatex without exotic external packages.
+   - Use concise IB algebraic math labels inside nodes (e.g., $m$, $2m$, $\theta$, $F$, $v$).
+   - Always populate "fallback_prompt" with a concise black-and-white textbook line-art AI image prompt in case the teacher switches to a raster image fallback.
+2. Raster Images ("image" — FALLBACK ONLY): Use ONLY when a visual involves complex 3D realistic objects, photographs, or biological illustrations that cannot be cleanly represented with geometric TikZ vectors. Provide a detailed black-and-white line-art visual description in "image_data".
+3. Tables ("table"): Use standard markdown formatting for the table data.
+4. Plots ("plot"): Use standard data visualization types (scatter, line, bar).
 If no asset is needed for the question to be scientifically sound, return an empty array: [].
 
 Pre-generation Check: Before finalizing the blueprint, briefly outline the core concept for each planned MCQ and Structured Question. Verify that no concept or scenario in the MCQ list appears in the Structured Question list. If overlap exists, replace the overlapping MCQ with a different topic from the syllabus.`;
@@ -30,7 +34,7 @@ export const getMCQPrompt = (topic: string) => `TASK: Generate a rigorous Multip
 RULES FOR GENERATION:
 1. Structure: One Stem (prompt), one Correct Answer (Key), and exactly three Distractors (incorrect options).
 2. Distractors: Must represent common student misconceptions or predictable calculation errors. Never use random facts.
-3. Assets: You may include an image or table in the stem's "assets" array if necessary, otherwise leave it empty.
+3. Assets: Prioritize a "tikz" diagram (with "fallback_prompt"), "plot", or "table" in the stem's "assets" array when needed; use "image" only if TikZ is unsuitable, otherwise leave it empty [].
 4. Output Format: Output strictly in JSON matching this schema:
 
 {
@@ -62,7 +66,7 @@ RULES FOR GENERATION:
     - CORRECT: "command_term": "Calculate", "text": "the height of the cliff."
 5. Style Instructions:
    - If Style is "Data-Based Question": The stem MUST include a realistic experimental scenario and a "table" or "plot" asset. The questions must rely on this data. 
-   - If Style is "Standard Free-Response": Use "image" assets only if visually required to explain the physical scenario.
+   - If Style is "Standard Free-Response": Prioritize "tikz" assets (with a "fallback_prompt") whenever a diagram is visually helpful to explain the physical scenario; use "image" only as a last-resort fallback for non-geometric scenes.
 6. Output Format: Output strictly in JSON matching this schema: 
 
 {

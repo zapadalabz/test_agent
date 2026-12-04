@@ -27,6 +27,16 @@ export const mcqResponseFormat = {
                   {
                     type: "object",
                     properties: {
+                      type: { type: "string", enum: ["tikz"] },
+                      tikz_code: { type: "string" },
+                      fallback_prompt: { type: "string" }
+                    },
+                    required: ["type", "tikz_code", "fallback_prompt"],
+                    additionalProperties: false
+                  },
+                  {
+                    type: "object",
+                    properties: {
                       type: { type: "string", enum: ["image"] },
                       image_data: { type: "string" }
                     },

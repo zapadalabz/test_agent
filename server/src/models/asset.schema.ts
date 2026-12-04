@@ -15,10 +15,17 @@ const PlotDataSchema = new Schema({
 export const AssetSchema = new Schema({
   type: { 
     type: String, 
-    enum: ['image', 'table', 'plot'], 
+    enum: ['tikz', 'image', 'table', 'plot'], 
     required: true 
   },
-  image_data: { 
+  tikz_code: {
+    type: String,
+    required: function(this: any) { return this.type === 'tikz'; }
+  },
+  fallback_prompt: {
+    type: String
+  },
+  image_data: {
     type: String,
     required: function(this: any) {
       // Strictly required if it's an image AND there is no prompt yet

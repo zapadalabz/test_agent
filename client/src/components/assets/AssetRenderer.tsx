@@ -2,6 +2,7 @@
 import React from 'react';
 import { PlotRenderer } from './PlotRenderer';
 import { ImageEditor } from './ImageEditor';
+import { TikzRenderer } from './TikzRenderer';
 
 export const AssetRenderer: React.FC<{ assets: any[] }> = ({ assets }) => {
   if (!assets || assets.length === 0) return null;
@@ -9,6 +10,15 @@ export const AssetRenderer: React.FC<{ assets: any[] }> = ({ assets }) => {
   return (
     <div className="flex flex-col items-center w-full my-4 space-y-4">
       {assets.map((asset, idx) => {
+        if (asset.type === 'tikz') {
+          return (
+            <TikzRenderer
+              key={idx}
+              tikzCode={asset.tikz_code}
+              fallbackPrompt={asset.fallback_prompt}
+            />
+          );
+        }
         if (asset.type === 'image') {
           return <ImageEditor key={idx} imageData={asset.image_data} generatedPrompt={asset.generated_prompt} />;
         }

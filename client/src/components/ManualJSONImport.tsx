@@ -36,6 +36,20 @@ const normalizeAssets = (assets: any): any[] => {
     .map((asset: any) => {
       if (!asset || typeof asset !== 'object') return null;
 
+      if (asset.type === 'tikz') {
+        const rawCode = String(asset.tikz_code || asset.code || asset.tikz || '').trim();
+        if (!rawCode) return null;
+        const wrappedCode = rawCode.includes('\\begin{tikzpicture}')
+          ? rawCode
+          : `\\begin{tikzpicture}\n${rawCode}\n\\end{tikzpicture}`;
+        const fallbackPrompt = asset.fallback_prompt || asset.generated_prompt || asset.prompt || '';
+        return {
+          type: 'tikz',
+          tikz_code: wrappedCode,
+          ...(fallbackPrompt ? { fallback_prompt: String(fallbackPrompt) } : {})
+        };
+      }
+
       if (asset.type === 'image') {
         const prompt = asset.generated_prompt || asset.spec || asset.description || '';
         const imgData = asset.image_data || undefined;

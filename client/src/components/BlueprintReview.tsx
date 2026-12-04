@@ -39,10 +39,10 @@ export const BlueprintReview = () => {
       2. Analyze the 'Past Papers' folder to match the exact difficulty, tone, and formatting of official IB physics questions.
 
       **Strict Output Rules:**
-      1. Schema Match: Output the result strictly matching the JSON schema defined in ${schemaFile}.
+      1. Schema Match: Output the result strictly matching the JSON schema defined in \${schemaFile}. Prioritize "type": "tikz" (with "tikz_code" and "fallback_prompt") for all scientific diagrams, using "type": "image" only as a raster fallback.
       2. Command Terms: You MUST ONLY use the allowed command terms from the schema.
       3. Format: Output the response entirely inside a single \`\`\`json code block. Do not include conversational text.
-      4. No Escaped Markdown: Output raw LaTeX (e.g., $v_{max}$). Do not escape underscores or brackets (NO \\_ or \\[).`;
+      4. Valid JSON LaTeX Escaping: Double-escape LaTeX backslashes inside JSON strings (e.g., "\\\\begin{tikzpicture}", "\\\\draw[thick, ->]", "$v_{\\\\text{max}}$"), and use $...$ delimiters rather than \\\\[...\\\\].`;
 
       navigator.clipboard.writeText(promptText).then(() => {
         setCopiedRowId(idx);

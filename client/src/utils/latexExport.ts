@@ -13,6 +13,8 @@ export const generateLatex = (
 \\usepackage{graphicx}
 \\usepackage{enumitem}
 \\usepackage{geometry}
+\\usepackage{tikz}
+\\usetikzlibrary{arrows.meta, calc, patterns, angles, quotes, decorations.pathmorphing, decorations.markings, positioning}
 \\usepackage{pgfplots} % Native line/scatter/bar charts
 \\usepackage{array}
 \\pgfplotsset{compat=1.18}
@@ -263,6 +265,18 @@ Number of Pages in exam: & \\textbf{(not including cover sheet)} \\\\
         let assetTex = '';
         if (assets && assets.length > 0) {
           assets.forEach((asset: any) => {
+            if (asset.type === 'tikz' && asset.tikz_code) {
+               const trimmedTikz = String(asset.tikz_code).trim();
+               const tikzBlock = trimmedTikz.includes('\\begin{tikzpicture}')
+                 ? trimmedTikz
+                 : `\\begin{tikzpicture}\n${trimmedTikz}\n\\end{tikzpicture}`;
+
+               assetTex += `\\begin{center}\n${tikzBlock}\n\\end{center}\n`;
+               if (asset.fallback_prompt) {
+                 assetTex += `% Fallback Image Prompt: ${asset.fallback_prompt.replace(/\r?\n/g, ' ')}\n`;
+               }
+            }
+
             if (asset.type === 'image') {
                const localPath = (imageMap && asset.image_data) ? imageMap.get(asset.image_data) : null;
                
