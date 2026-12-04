@@ -315,11 +315,11 @@ Number of Pages in exam: & \\textbf{(not including cover sheet)} \\\\
                 assetTex += `]\n`;
                 
                 if (p.chart_type === 'scatter') {
-                    assetTex += `\\addplot[only marks, mark=*, color=black] coordinates {\n    ${coords}\n};\n`;
+                    assetTex += `\\addplot[only marks, color=black] coordinates {\n    ${coords}\n};\n`;
                 } else if (p.chart_type === 'bar') {
                     assetTex += `\\addplot[ybar, fill=black!20] coordinates {\n    ${coords}\n};\n`;
                 } else {
-                    assetTex += `\\addplot[color=black, mark=*, thick] coordinates {\n    ${coords}\n};\n`;
+                    assetTex += `\\addplot[color=black, thick] coordinates {\n    ${coords}\n};\n`;
                 }
                 
                 assetTex += `\\end{axis}\n`;
